@@ -1,6 +1,6 @@
 # MatadaLog: Municipal Slaughterhouse Records
 
-**Developer:** Mico Daroy (BSIT-3A) · **Users:** Meat inspector, Cashier
+**Developer:** Mico Daroy (BSIT-3A) · **Users:** Meat inspector, Cashier  
 **Final pull request deadline:** Friday, December 4
 
 ---
@@ -23,7 +23,7 @@ To develop a slaughter records system that links each animal to its inspection a
 - Key feature: daily head count and fees collected per animal type, with records that have no matching fee flagged
 - Search or filter on the main list, with pagination once records pass 20
 
-**Main CRUD resources (minimum):** Owners, Slaughter records, Fees
+**Main CRUD resources (minimum):** Owners, Slaughter records, Fees  
 **Key feature beyond CRUD:** Daily head count and fees collected per animal type, with records that have no matching fee flagged
 
 ## Who can do what
