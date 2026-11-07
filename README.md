@@ -3,13 +3,13 @@
 **Developer:** Mico Daroy (BSIT-3A)
 
 ### The problem in my own words
-The Sta. Lumina slaughterhouse records every animal and its fee by hand in a logbook. Because of that, the monthly report for the treasurer comes late, and the fees collected sometimes don't match the animals recorded. My system will keep each animal, its inspection and its fee together in one place.
+Right now at the slaughterhouse, records are kept manually. Because of this, reports for the treasurer are delayed, and the fees collected don't always match the recorded animals. My system will centralize the records in one place to fix these mismatches and delays.
 
 ### Roles
 | Role | What they can do |
 | --- | --- |
-| Meat inspector | Records animals and inspection results. Cannot record fee payments. Cannot delete records once the day is closed. |
-| Cashier | Records fee payments. Cannot record inspections. Cannot delete records once the day is closed. |
+| Meat inspector | Inspects the animals and records the results. Cannot record fees. Cannot delete after closure. |
+| Cashier | Collects and records the fees. Cannot record inspections. Cannot delete after closure. |
 
 ### Resources (my database tables)
 | Resource | Fields |
@@ -20,10 +20,9 @@ The Sta. Lumina slaughterhouse records every animal and its fee by hand in a log
 | Users | id, name, username, password_hash, role |
 
 ### Key feature
-The system shows the daily head count and fees collected for each animal type, and flags any slaughter record that has no matching fee. This must be checked in PHP, not only in React, because anyone could bypass the page and call the API directly.
+Every day, the system tallies the head count and the fees per animal type. If an animal has no payment, the system flags it. This must be checked in PHP because someone could bypass the page and call the API directly.
 
 ### Rules (who can do what)
-- Only the meat inspector can add or edit slaughter records and inspection results.
-- Only the cashier can add or edit fee payments.
-- Nobody can delete a record once its day is closed.
-- Every API endpoint checks the user's role on the server.
+- Only the inspector can record animals and inspection results.
+- Only the cashier can charge and record fees.
+- Nobody can delete a record after the day is closed.
