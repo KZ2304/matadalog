@@ -3,26 +3,28 @@
 **Developer:** Mico Daroy (BSIT-3A)
 
 ### The problem in my own words
-Right now at the slaughterhouse, records are kept manually. Because of this, reports for the treasurer are delayed, and the fees collected don't always match the recorded animals. My system will centralize the records in one place to fix these mismatches and delays.
+The Sta. Lumina municipal slaughterhouse tracks intake details and collection values using manual paper logbooks, leading to late monthly reports to the treasurer and financial discrepancies where collected fees do not match the number of animals processed. **MatadaLog will fix this by creating a unified records system that digitally links each animal to its inspection data and corresponding fee payment, ensuring audit accuracy and timely reporting.**
 
 ### Roles
+
 | Role | What they can do |
 | --- | --- |
-| Meat inspector | Inspects the animals and records the results. Cannot record fees. Cannot delete after closure. |
-| Cashier | Collects and records the fees. Cannot record inspections. Cannot delete after closure. |
+| Meat inspector | Manage owner profiles, log slaughter records including animal type, weight, and inspection results, and view daily tallies. |
+| Cashier | Access all transaction queues, perform full CRUD operations on fee payments, and view flagged discrepancy lists. |
 
 ### Resources (my database tables)
+
 | Resource | Fields |
 | --- | --- |
-| Owners | id, name, contact, address |
-| Slaughter records | id, owner_id, animal_type, weight, inspection_result, slaughter_date, inspector_id |
-| Fees | id, record_id, amount, paid_at, cashier_id |
-| Users | id, name, username, password_hash, role |
+| users | id, email, password_hash, role ('Meat inspector', 'Cashier'), created_at |
+| owners | id, full_name, contact_number, address, created_at |
+| slaughter_records | id, owner_id, animal_type, weight, inspection_result, recorded_at, is_closed |
+| fees | id, slaughter_record_id, amount_paid, receipt_number, paid_at |
 
 ### Key feature
-Every day, the system tallies the head count and the fees per animal type. If an animal has no payment, the system flags it. This must be checked in PHP because someone could bypass the page and call the API directly.
+**The system calculates real-time daily head counts and total fees collected per animal type, explicitly flagging any slaughter record that lacks a matching fee payment.** This logic must be enforced in PHP using server-side relational database validation (`LEFT JOIN` operations and aggregate queries) to prevent data tampering, catch uncollected fees instantly, and guarantee financial consistency regardless of any user-side modifications in React.
 
 ### Rules (who can do what)
-- Only the inspector can record animals and inspection results.
-- Only the cashier can charge and record fees.
-- Nobody can delete a record after the day is closed.
+- Only the Meat inspector can create, read, update, or delete entries in the owners and slaughter_records tables.
+- Only the Cashier can create, read, update, or delete entries in the fees table to record payment collection.
+- Neither role can update or delete any slaughter record or fee entry once the day has been marked as closed by the system, ensuring permanent audit trails.
