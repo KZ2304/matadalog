@@ -70,11 +70,16 @@ switch (method()) {
         if (receipt_taken($receipt)) {
             fail(409, 'This receipt number is already used.');
         }
+        // The "day is open" check is part of the INSERT itself, so a day that gets
+        // closed a split second earlier cannot receive a new fee.
         $st = db()->prepare(
             'INSERT INTO fees (slaughter_record_id, amount_paid, receipt_number, paid_at)
-             VALUES (?, ?, ?, NOW())'
+             SELECT id, ?, ?, NOW() FROM slaughter_records WHERE id = ? AND is_closed = 0'
         );
-        $st->execute([$recordId, $amount, $receipt]);
+        $st->execute([$amount, $receipt, $recordId]);
+        if ($st->rowCount() === 0) {
+            fail(409, 'This day is closed. Its records and fees are locked.');
+        }
         json_out(find_fee((int) db()->lastInsertId()), 201);
 
     case 'PUT':
@@ -90,8 +95,16 @@ switch (method()) {
         if (receipt_taken($receipt, $id)) {
             fail(409, 'This receipt number is already used.');
         }
-        $st = db()->prepare('UPDATE fees SET amount_paid = ?, receipt_number = ? WHERE id = ?');
+        $st = db()->prepare(
+            'UPDATE fees f
+               JOIN slaughter_records sr ON sr.id = f.slaughter_record_id
+                SET f.amount_paid = ?, f.receipt_number = ?
+              WHERE f.id = ? AND sr.is_closed = 0'
+        );
         $st->execute([$amount, $receipt, $id]);
+        if ($st->rowCount() === 0 && (int) find_fee($id)['is_closed'] === 1) {
+            fail(409, 'This day is closed. Its records and fees are locked.');
+        }
         json_out(find_fee($id));
 
     case 'DELETE':
@@ -100,7 +113,15 @@ switch (method()) {
             fail(422, 'id is required.');
         }
         assert_record_open(find_fee($id));
-        db()->prepare('DELETE FROM fees WHERE id = ?')->execute([$id]);
+        $st = db()->prepare(
+            'DELETE f FROM fees f
+               JOIN slaughter_records sr ON sr.id = f.slaughter_record_id
+              WHERE f.id = ? AND sr.is_closed = 0'
+        );
+        $st->execute([$id]);
+        if ($st->rowCount() === 0) {
+            fail(409, 'This day is closed. Its records and fees are locked.');
+        }
         json_out(['message' => 'Fee deleted.']);
 
     default:

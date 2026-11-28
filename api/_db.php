@@ -1,39 +1,44 @@
 <?php
-// Helper: database connection, JSON output, CORS. Never called directly.
+// Helper: database connection and JSON output. Never called directly.
 declare(strict_types=1);
+
+date_default_timezone_set('Asia/Manila');   // PHP and MySQL use the same clock (UTC+8)
 
 header('Content-Type: application/json; charset=utf-8');
 
-// Allow the React dev server to call this API with the login cookie.
-$origin  = $_SERVER['HTTP_ORIGIN'] ?? '';
-$allowed = ['http://localhost:5173', 'http://127.0.0.1:5173', 'http://localhost:3000'];
-if (in_array($origin, $allowed, true)) {
-    header("Access-Control-Allow-Origin: $origin");
-    header('Access-Control-Allow-Credentials: true');
-    header('Vary: Origin');
-}
-header('Access-Control-Allow-Headers: Content-Type');
-header('Access-Control-Allow-Methods: GET, POST, PUT, DELETE, OPTIONS');
-
-if (($_SERVER['REQUEST_METHOD'] ?? '') === 'OPTIONS') {
-    http_response_code(204);
-    exit;
+// Database settings come from ONE of these (first one found):
+//   1. ../../config.php     -> created for you on the server (staging and production)
+//   2. config.local.php     -> YOUR laptop (copy config.local.example.php; it is ignored by git)
+//   3. XAMPP defaults       -> database "matadalog", user root, empty password
+function load_config(): array
+{
+    $server = __DIR__ . '/../../config.php';
+    if (is_file($server)) {
+        return require $server;
+    }
+    $local = __DIR__ . '/config.local.php';
+    if (is_file($local)) {
+        return require $local;
+    }
+    return ['db_host' => '127.0.0.1', 'db_name' => 'matadalog', 'db_user' => 'root', 'db_pass' => ''];
 }
 
 function db(): PDO
 {
     static $pdo = null;
     if ($pdo === null) {
+        $c = load_config();
         $pdo = new PDO(
-            'mysql:host=localhost;dbname=matadalog;charset=utf8mb4',
-            'root',   // XAMPP default
-            '',       // XAMPP default (empty password)
+            "mysql:host={$c['db_host']};dbname={$c['db_name']};charset=utf8mb4",
+            $c['db_user'],
+            $c['db_pass'],
             [
                 PDO::ATTR_ERRMODE            => PDO::ERRMODE_EXCEPTION,
                 PDO::ATTR_DEFAULT_FETCH_MODE => PDO::FETCH_ASSOC,
                 PDO::ATTR_EMULATE_PREPARES   => false,
             ]
         );
+        $pdo->exec("SET time_zone = '+08:00'");   // NOW() and CURDATE() match PHP's date()
     }
     return $pdo;
 }
@@ -68,7 +73,8 @@ function method(): string
     return $_SERVER['REQUEST_METHOD'] ?? 'GET';
 }
 
-// Turn database rule violations (closed-day triggers, duplicates, FK) into 409.
+// Turn rule violations from the database (duplicates, linked records) into 409.
+// Anything else becomes a plain 500; the details go to the PHP error log, not the browser.
 set_exception_handler(function (Throwable $e) {
     if ($e instanceof PDOException) {
         $state = (string) $e->getCode();
@@ -79,6 +85,6 @@ set_exception_handler(function (Throwable $e) {
             fail(409, 'Conflict: duplicate value or linked records exist.');
         }
     }
-    error_log((string) $e);
+    error_log($e->getMessage() . ' in ' . $e->getFile() . ':' . $e->getLine());
     fail(500, 'Server error.');
 });

@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 require_once __DIR__ . '/_db.php';
 
-session_set_cookie_params(['httponly' => true, 'samesite' => 'Lax']);
+session_set_cookie_params(['httponly' => true, 'samesite' => 'Lax', 'path' => '/']);
 if (session_status() === PHP_SESSION_NONE) {
     session_start();
 }
@@ -25,6 +25,7 @@ function require_login(): array
 }
 
 // 403 if the logged-in user does not have one of the allowed roles.
+// Roles are checked HERE on the server. Hiding a button in React is never enough.
 function require_role(string ...$roles): array
 {
     $user = require_login();
