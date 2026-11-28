@@ -1,16 +1,443 @@
-:root { font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; color: #1d1d1b; background: #f6f5f1; }
-body { margin: 0; }
-.wrap { max-width: 640px; margin: 0 auto; padding: 40px 20px; }
-h1 { margin: 0 0 4px; letter-spacing: -.02em; }
-.muted { color: #6b6a65; }
-.staging { background: #fff4d6; color: #9a6700; padding: 8px 12px; border-radius: 8px; font-size: 13px; margin-bottom: 16px; }
-.row { display: flex; gap: 8px; margin: 16px 0; }
-.row input { flex: 1; padding: 10px 12px; border: 1px solid #ddd; border-radius: 8px; font: inherit; }
-button { padding: 9px 14px; border-radius: 8px; border: 1px solid #1f6f5c; background: #1f6f5c; color: #fff; font: inherit; cursor: pointer; }
-button.ghost { background: transparent; color: #1f6f5c; }
-button.danger { color: #b3261e; border-color: #b3261e; }
-.error { color: #b3261e; }
-.list { list-style: none; padding: 0; display: grid; gap: 8px; }
-.list li { background: #fff; border: 1px solid #e3e1da; border-radius: 10px; padding: 10px 14px; display: flex; justify-content: space-between; align-items: center; gap: 8px; }
-.list li .row { margin: 0; flex: 1; }
-.actions { display: flex; gap: 6px; }
+/* --- GLOBAL & RESET --- */
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap');
+
+:root {
+  font-family: 'Inter', system-ui, -apple-system, sans-serif;
+  background: #f3f4f6;
+  color: #111827;
+}
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+body {
+  margin: 0;
+}
+
+/* --- SPLIT SCREEN LOGIN --- */
+.login-split-screen {
+  display: flex;
+  min-height: 100vh;
+  width: 100%;
+  background: #f3f4f6;
+}
+
+.login-image-side {
+  flex: 1.2;
+  background-size: cover;
+  background-position: center;
+  position: relative;
+}
+
+.login-image-overlay {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  /* Changed back to normal dark gradient */
+  background: linear-gradient(to top, rgba(0, 0, 0, 0.9), rgba(0, 0, 0, 0.1));
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  padding: 60px;
+  color: white;
+}
+
+.login-image-overlay h1 {
+  font-size: 48px;
+  margin-bottom: 8px;
+  color: white;
+}
+
+.login-image-overlay p {
+  font-size: 18px;
+  color: #d1d5db;
+}
+
+.login-form-side {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 40px;
+
+  /* A soft, frosted green-glass gradient */
+  background: linear-gradient(135deg, rgba(232, 240, 233, 0.9), rgba(209, 224, 211, 0.8));
+  backdrop-filter: blur(10px);
+}
+
+.login-card {
+  width: 100%;
+  max-width: 420px;
+  padding: 40px;
+  /* Added more padding inside the card */
+  background-color: #ffffff;
+  /* White background for the card */
+  border-radius: 16px;
+  /* Smooth rounded corners */
+  box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.1), 0 8px 10px -6px rgba(0, 0, 0, 0.1);
+  /* The pop-up shadow */
+  border: 1px solid #f3f4f6;
+  /* Very subtle border to help it stand out */
+}
+
+/* --- LAYOUT --- */
+.lumina-layout {
+  display: flex;
+  min-height: 100vh;
+  background: #f3f4f6;
+}
+
+/* SIDEBAR */
+.lumina-sidebar {
+  width: 260px;
+  background: #2a4a2e;
+  color: white;
+  padding: 24px 16px;
+  display: flex;
+  flex-direction: column;
+
+  /* This keeps the sidebar fixed to the screen height */
+  height: 100vh;
+  position: sticky;
+  top: 0;
+}
+
+.lumina-logo { 
+  font-size: 24px; 
+  font-weight: 700; 
+  margin-bottom: 32px; 
+  color: #ffffff; /* Changed to pure white */
+  letter-spacing: -0.5px;
+}
+
+.lumina-nav {
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.lumina-nav li {
+  padding: 12px 16px;
+  border-radius: 8px;
+  cursor: pointer;
+  color: #b3c6b5;
+  font-weight: 500;
+  transition: all 0.2s;
+}
+
+.lumina-nav li:hover {
+  background: #3b6341;
+  color: white;
+}
+
+.lumina-nav li.active {
+  background: #4F7942;
+  color: white;
+}
+
+/* Medium Green */
+
+/* MAIN CONTENT */
+.lumina-main {
+  flex: 1;
+  padding: 40px 48px;
+}
+
+.lumina-header {
+  margin-bottom: 32px;
+}
+
+.lumina-header h1 {
+  font-size: 28px;
+  margin-bottom: 4px;
+  color: #111827;
+}
+
+.muted {
+  color: #6b7280;
+  font-size: 14px;
+}
+
+/* --- CARDS & TABLES --- */
+.lumina-card {
+  background: white;
+  border-radius: 12px;
+  padding: 32px;
+  margin-bottom: 24px;
+  box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05);
+  border: 1px solid #e5e7eb;
+}
+
+.lumina-card h3 {
+  margin-bottom: 20px;
+  font-size: 18px;
+  color: #111827;
+}
+
+.lumina-table {
+  width: 100%;
+  border-collapse: collapse;
+  margin-top: 10px;
+}
+
+.lumina-table th {
+  text-align: left;
+  padding: 12px 16px;
+  background: #f9fafb;
+  font-weight: 600;
+  color: #374151;
+  font-size: 13px;
+  text-transform: uppercase;
+  border-bottom: 1px solid #e5e7eb;
+}
+
+.lumina-table td {
+  text-align: left;
+  padding: 16px;
+  border-bottom: 1px solid #e5e7eb;
+  font-size: 14px;
+  color: #4b5563;
+}
+
+.lumina-table tr:last-child td {
+  border-bottom: none;
+}
+
+/* --- FORMS & INPUTS --- */
+label {
+  display: block;
+  font-size: 13px;
+  font-weight: 600;
+  color: #374151;
+  margin-bottom: 6px;
+}
+
+input,
+select {
+  padding: 10px 14px;
+  border: 1px solid #d1d5db;
+  border-radius: 8px;
+  font-size: 14px;
+  width: 100%;
+  font-family: 'Inter', sans-serif;
+  transition: border-color 0.2s, box-shadow 0.2s;
+  background: white;
+}
+
+input:focus,
+select:focus {
+  outline: none;
+  border-color: #4F7942;
+  box-shadow: 0 0 0 3px rgba(79, 121, 66, 0.2);
+}
+
+/* --- BUTTONS --- */
+.lumina-btn {
+  padding: 10px 20px;
+  border-radius: 8px;
+  border: none;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.2s;
+  font-family: 'Inter', sans-serif;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.lumina-btn.primary {
+  background: #355E3B;
+  color: white;
+}
+
+/* Dark Green */
+.lumina-btn.primary:hover {
+  background: #2a4a2e;
+}
+
+.lumina-btn.ghost {
+  background: transparent;
+  color: #355E3B;
+  border: 1px solid #355E3B;
+}
+
+.lumina-btn.ghost:hover {
+  background: #e8f0e9;
+}
+
+.lumina-btn.danger {
+  background: transparent;
+  color: #dc2626;
+  border: 1px solid #dc2626;
+}
+
+.lumina-btn.danger:hover {
+  background: #fee2e2;
+}
+
+/* --- BADGES --- */
+.badge {
+  padding: 4px 10px;
+  border-radius: 99px;
+  font-size: 12px;
+  font-weight: 600;
+  display: inline-block;
+}
+
+.badge.available {
+  background: #d1fae5;
+  color: #065f46;
+}
+
+.badge.occupied {
+  background: #fee2e2;
+  color: #991b1b;
+}
+
+.badge.maintenance {
+  background: #fef3c7;
+  color: #92400e;
+}
+
+/* --- ALERTS --- */
+.lumina-alert.error {
+  background: #fee2e2;
+  color: #991b1b;
+  padding: 12px 16px;
+  border-radius: 8px;
+  margin-bottom: 24px;
+  border: 1px solid #fecaca;
+  font-size: 14px;
+  font-weight: 500;
+}
+
+/* --- MODALS --- */
+.modal-overlay {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: rgba(17, 24, 39, 0.7);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 1000;
+}
+
+.modal-content {
+  background: white;
+  padding: 32px;
+  border-radius: 12px;
+  width: 100%;
+  max-width: 450px;
+  box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1);
+  animation: modalFadeIn 0.2s ease-out;
+}
+
+@keyframes modalFadeIn {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* ===================================================================== */
+/* ADDED: pieces used by the new pages (same green look)                  */
+/* ===================================================================== */
+.boot { min-height: 100vh; display: grid; place-items: center; }
+.lumina-main { min-width: 0; }          /* lets wide tables scroll instead of stretching the page */
+.lumina-sidebar-foot { margin-top: auto; padding-top: 20px; }
+.lumina-sidebar-foot p { font-size: 12px; color: #9ca3af; margin-bottom: 10px; line-height: 1.5; }
+.lumina-sidebar-foot p span { overflow-wrap: anywhere; }
+
+.lumina-alert { display: flex; justify-content: space-between; gap: 12px; align-items: flex-start; }
+.lumina-alert.ok { background: #d1fae5; color: #065f46; padding: 12px 16px; border-radius: 8px; margin-bottom: 24px; border: 1px solid #a7f3d0; font-size: 14px; font-weight: 500; }
+.lumina-card .lumina-alert { margin-bottom: 16px; }
+.alert-x { background: none; border: 0; font-size: 20px; line-height: 1; cursor: pointer; color: inherit; opacity: .7; }
+
+.lumina-btn.sm { padding: 6px 12px; font-size: 13px; }
+.lumina-btn:disabled { opacity: .5; cursor: default; }
+.lumina-btn.danger:disabled:hover { background: transparent; }
+
+.table-scroll { overflow-x: auto; }
+.lumina-table { min-width: 520px; }
+.lumina-table .total-row td { font-weight: 700; background: #f9fafb; }
+.lumina-table td.row-actions { text-align: right; white-space: nowrap; }
+.row-actions > * + * { margin-left: 8px; }
+
+.card-head { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; margin-bottom: 20px; }
+.card-head h3 { margin-bottom: 0; }
+.toolbar { display: flex; gap: 12px; flex-wrap: wrap; margin-bottom: 14px; }
+.toolbar .search { flex: 1 1 240px; max-width: 420px; }
+.toolbar select { width: auto; min-width: 150px; }
+
+.datebar { display: flex; gap: 12px; align-items: flex-end; flex-wrap: wrap; margin-bottom: 24px; }
+.datebar-field { width: 190px; }
+.datebar-field label { margin-bottom: 6px; }
+.datebar-text { padding-bottom: 11px; }
+.datebar .badge { margin-bottom: 9px; }
+
+.tiles { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; margin-bottom: 24px; }
+.tile { background: white; border: 1px solid #e5e7eb; border-top: 4px solid #4F7942; border-radius: 12px; padding: 18px 20px; box-shadow: 0 4px 6px -1px rgba(0,0,0,.05); }
+.tile span { display: block; color: #6b7280; font-size: 13px; font-weight: 600; margin-bottom: 4px; }
+.tile strong { font-size: 26px; color: #111827; overflow-wrap: anywhere; }
+.tile-warn { border-top-color: #dc2626; }
+
+.pager { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; margin-top: 16px; }
+.pager-btns { display: flex; align-items: center; gap: 12px; }
+
+.form { display: flex; flex-direction: column; gap: 16px; }
+.form-actions { display: flex; gap: 10px; justify-content: flex-end; flex-wrap: wrap; margin-top: 6px; }
+.modal-content { max-height: 92vh; overflow-y: auto; margin: 16px; }
+.modal-title { margin-bottom: 16px; font-size: 18px; }
+
+/* ===================================================================== */
+/* ADDED: phone layout (under 820px) so the sidebar becomes a top bar    */
+/* ===================================================================== */
+@media (max-width: 820px) {
+  .login-split-screen { flex-direction: column; }
+  .login-image-side { flex: none; height: 190px; }
+  .login-image-overlay { padding: 22px; }
+  .login-image-overlay h1 { font-size: 32px; }
+  .login-image-overlay p { font-size: 15px; }
+  .login-form-side { padding: 20px 16px 32px; align-items: flex-start; }
+  .login-card { padding: 24px; }
+
+  .lumina-layout { flex-direction: column; }
+  .lumina-sidebar { width: 100%; height: auto; position: static; padding: 14px 16px; }
+  .lumina-logo { font-size: 20px; margin-bottom: 12px; }
+  .lumina-nav { flex-direction: row; flex-wrap: wrap; gap: 6px; }
+  .lumina-nav li { padding: 8px 12px; font-size: 14px; }
+  .lumina-sidebar-foot { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding-top: 14px; }
+  .lumina-sidebar-foot p { margin: 0; }
+  .lumina-sidebar-foot .lumina-btn { width: auto !important; padding: 8px 14px; }
+
+  .lumina-main { padding: 20px 14px 56px; }
+  .lumina-header { margin-bottom: 20px; }
+  .lumina-header h1 { font-size: 22px; }
+  .lumina-card { padding: 18px; }
+  .lumina-table th, .lumina-table td { padding: 10px; }
+  .tiles { grid-template-columns: repeat(2, 1fr); gap: 12px; }
+  .tile strong { font-size: 22px; }
+  .modal-content { padding: 22px; }
+}
+
+/* Show / hide password button on the login form */
+.password-field { position: relative; }
+.password-field input { padding-right: 46px; }
+.eye-btn { position: absolute; right: 6px; top: 50%; transform: translateY(-50%); background: none; border: 0; cursor: pointer; color: #6b7280; padding: 6px; display: flex; border-radius: 6px; }
+.eye-btn:hover { color: #355E3B; background: #e8f0e9; }
+input[type="password"]::-ms-reveal { display: none; } /* hide Edge's own eye so there aren't two */
