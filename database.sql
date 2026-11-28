@@ -168,3 +168,16 @@ WHERE f.id IS NULL;
 --   SELECT * FROM v_flagged_records ORDER BY recorded_at;
 --   -- close a day:
 --   UPDATE slaughter_records SET is_closed = 1 WHERE DATE(recorded_at) = ?;
+
+-- ---------------------------------------------------------------------
+-- Demo data (for testing in Postman)
+-- Logins:  inspector@matadalog.test / inspector@123  (Meat inspector)
+--          cashier@matadalog.test   / cashier@123    (Cashier)
+-- ---------------------------------------------------------------------
+INSERT INTO users (email, password_hash, role) VALUES
+('inspector@matadalog.test', '$2y$10$I2E7/gkD2SlOpbj8u5.f6ueo/Covs/4vN1uNNOabr11tMUDIZYE2W', 'Meat inspector'),
+('cashier@matadalog.test',   '$2y$10$K/2rwA1qv5lDnlFYklEeDubKe7EuPuEkIIQqYose1VGDt6ghNFpOO', 'Cashier');
+
+INSERT INTO owners (full_name, contact_number, address) VALUES
+('Juan Dela Cruz', '09171234567', 'Purok 1, Sta. Lumina'),
+('Maria Santos',   '09181234567', 'Purok 3, Sta. Lumina');
