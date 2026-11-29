@@ -2,8 +2,13 @@
 -- Developer: Mico Daroy (BSIT-3A)
 -- Demo logins: inspector@matadalog.test / inspector@123 (Meat inspector)
 --              cashier@matadalog.test   / cashier@123   (Cashier)
+-- SAMPLE DATA FOR TESTING THE RULES (see the bottom of this file):
+--   PASS cases: records that already have a fee, and a closed day that is correctly locked
+--   FAIL cases: records with NO fee (flagged, and they block closing the day)
 -- The reports (daily head count, fees per animal type, flagged records without a fee)
 -- and the closed-day lock are enforced in the PHP API (api/reports.php, api/fees.php, api/close_day.php).
+
+SET time_zone = '+08:00';
 
 DROP TABLE IF EXISTS fees;
 DROP TABLE IF EXISTS slaughter_records;
@@ -33,9 +38,9 @@ CREATE TABLE owners (
 CREATE TABLE slaughter_records (
   id                INT UNSIGNED NOT NULL AUTO_INCREMENT,
   owner_id          INT UNSIGNED NOT NULL,
-  animal_type       VARCHAR(50)  NOT NULL,
+  animal_type       ENUM('Hog','Cattle','Carabao','Goat','Sheep') NOT NULL,
   weight            DECIMAL(8,2) NOT NULL,
-  inspection_result VARCHAR(50)  NOT NULL,
+  inspection_result ENUM('Passed','Condemned') NOT NULL,
   recorded_at       DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
   is_closed         TINYINT(1) NOT NULL DEFAULT 0,
   PRIMARY KEY (id),
@@ -65,5 +70,25 @@ INSERT INTO users (email, password_hash, role) VALUES
 ('cashier@matadalog.test',   '$2y$10$K/2rwA1qv5lDnlFYklEeDubKe7EuPuEkIIQqYose1VGDt6ghNFpOO', 'Cashier');
 
 INSERT INTO owners (full_name, contact_number, address) VALUES
-('Michael G. Partidas', '09352301614', 'Zone 1, Taboc Opol'),
-('Mico C. Daroy',   '09262630246', 'Purok 3, Poblacion Opol');
+('Abigail', '09171234567', 'Purok 2, Claironets'),
+('Michael G. Partidas', '09181234567', 'Purok 1, Taboc Opol, Mis. Or.'),
+('Mico C. Daroy', '09262630246', 'Purok 6, Beabadoobee');
+
+-- YESTERDAY: already CLOSED (is_closed = 1), both records have a fee.
+--   Test: PUT/DELETE on records 1-2 or fees 1-2 must fail with 409 (closed day is locked).
+INSERT INTO slaughter_records (id, owner_id, animal_type, weight, inspection_result, recorded_at, is_closed) VALUES
+(1, 1, 'Hog',    92.50,  'Passed', DATE_SUB(NOW(), INTERVAL 1 DAY), 1),
+(2, 2, 'Cattle', 310.00, 'Passed', DATE_SUB(NOW(), INTERVAL 1 DAY), 1);
+INSERT INTO fees (slaughter_record_id, amount_paid, receipt_number, paid_at) VALUES
+(1, 150.00, 'DEMO-001', DATE_SUB(NOW(), INTERVAL 1 DAY)),
+(2, 400.00, 'DEMO-002', DATE_SUB(NOW(), INTERVAL 1 DAY));
+
+-- TODAY (open):
+--   record 3 has a fee            -> PASS (counted as paid; cannot get a second fee: 409)
+--   records 4 and 5 have NO fee   -> FAIL (flagged in the cashier's list; closing the day is blocked with 409)
+INSERT INTO slaughter_records (id, owner_id, animal_type, weight, inspection_result, recorded_at, is_closed) VALUES
+(3, 1, 'Hog',    85.50,  'Passed',    NOW(), 0),
+(4, 2, 'Cattle', 320.00, 'Passed',    NOW(), 0),
+(5, 3, 'Goat',   25.50,  'Condemned', NOW(), 0);
+INSERT INTO fees (slaughter_record_id, amount_paid, receipt_number, paid_at) VALUES
+(3, 150.00, 'DEMO-003', NOW());
